@@ -180,7 +180,7 @@ const aula=()=>D.cfg.aula,aberta=()=>!!aula()?.on&&(!aula().fim||agora()<aula().
 /* ---- Contas: posição do dia e pontos do mês ---- */
 function posicoes(ls,i){const s=ls.filter(l=>l.v?.[i]>0).sort((x,y)=>y.v[i]-x.v[i]||(y.k?.[i]||0)-(x.k?.[i]||0));let p=0;
  return s.map((l,n)=>{const z=s[n-1];p=n&&z.v[i]===l.v[i]&&(z.k?.[i]||0)===(l.k?.[i]||0)?p:n+1;return{a:l.a,v:l.v[i],k:l.k?.[i]||0,p}})}
-const primeiros=()=>memo("pr",()=>{const g={},r={};lancs().forEach(l=>{if(lancou(l))(g[l.aula]??=[]).push(l)});for(const u in g){const c=r[u]={};EX.forEach(x=>posicoes(g[u],x.id).forEach(o=>{if(o.p===1)c[o.a]=(c[o.a]||0)+1}))}return r});
+const primeiros=()=>memo("pr",()=>{const g={},r={};lancs().forEach(l=>{if(lancou(l))(g[l.aula]??=[]).push(l)});for(const u in g){const c=r[u]={};EX.forEach(x=>{const f=posicoes(g[u],x.id).filter(o=>o.p===1);if(f.length===1)c[f[0].a]=(c[f[0].a]||0)+1})/* empate em 1º não pontua */}return r});
 const doMes=m=>memo("mes"+m,()=>{const P=primeiros(),T=turmas(),r={},sem={};
  lancs().forEach(l=>{if(!lancou(l))return;const a=alunos()[l.a],o=r[l.a]??={pts:0,aulas:0,es:0,ne:0},n=T[a.t]?.dias.length||2,k=l.a+semana(l.d);sem[k]=(sem[k]||0)+1;
   if(l.d.slice(0,7)!==m)return;o.aulas++;o.es+=l.e;o.ne++;if(sem[k]<=n)o.pts+=PT.aula;if(sem[k]===n)o.pts+=PT.semana;o.pts+=(P[l.aula]?.[l.a]||0)*PT.destaque});return r});
