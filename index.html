@@ -28,7 +28,7 @@ label{display:block;font-weight:600;margin:14px 0 5px}
 #teste a{color:#ddd;text-decoration:none;font-weight:600;padding:9px 13px;border-radius:8px}#teste a.on{background:#fff;color:#111}#teste span{margin-left:auto;font-size:14px;color:#c9c4bf}
 :fullscreen #teste,.cheia #teste{display:none}
 .top{background:#000;color:#fff}.w{max-width:620px;margin:auto;padding:18px 20px}.top p{margin-top:4px}
-.abas{display:flex;border-bottom:1px solid var(--fio);max-width:620px;margin:auto}.abas button{flex:1;border:0;border-bottom:4px solid transparent;border-radius:0;min-height:54px;color:var(--cz)}.abas .on{color:var(--lt);border-color:var(--lar)}
+.abas{display:flex;border-bottom:1px solid var(--fio);max-width:620px;margin:auto}.abas button{flex:1;border:0;border-bottom:4px solid transparent;border-radius:0;min-height:54px;color:var(--cz)}#pabas button{padding:8px 3px}@media(max-width:400px){#pabas button{font-size:15px}}.abas .on{color:var(--lt);border-color:var(--lar)}
 .r{display:grid;align-items:center;gap:8px;border-top:1px solid var(--fio);padding:7px 0;min-height:54px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sec{margin-top:26px}
 .cx{background:#fdeede;border-radius:12px;padding:14px 16px;margin:14px 0}
@@ -171,6 +171,21 @@ function excluiAula(u){if(!u)return;const n=daAula(u.id).filter(lancou).length;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-f]"),f=b?.dataset.f;if(f==="antmes"&&!b.disabled)carregaAnt(b.dataset.m);if(f==="antexclui")excluiAula(D.aulas[U.sel]);if(f==="antabre"||f==="antvolta"){U.sel=f==="antabre"?b.dataset.i:"";tudo();scrollTo(0,0)}});
 document.addEventListener("click",e=>{const b=e.target.closest("#pabas [data-aba]");if(b){U.sel="";if(b.dataset.aba==="ant"){ANT=null}}},true);
 
+/* ================= Ranking no celular do professor ================= */
+function vRank(){const T=turmas(),A=alunos(),hj=dia().slice(0,7),d0=deDia(hj+"-01");d0.setDate(0);const mp=dia(d0).slice(0,7),m=U.rm===mp?mp:hj;
+ const L=lancs().filter(lancou),ult=[...L].sort((x,y)=>x.aula<y.aula?1:-1)[0],t=T[U.rt]?U.rt:T[ult?.t]?ult.t:Object.keys(T)[0];
+ const R=rankMes(m,t),AU=[...new Set(L.filter(l=>l.t===t&&l.d.slice(0,7)===m).map(l=>l.aula))].sort().reverse(),u=AU.includes(U.ra)?U.ra:AU[0],ls=u?daAula(u).filter(lancou):[];
+ const lin=(p,ap,q,v)=>`<div class="r n" style="grid-template-columns:44px 1fr auto"><b class="${p===1?"er":""}">${p}º</b><span><b>${E(ap)}</b>${q?`<br><span class="q">${q}</span>`:""}</span><b>${v}</b></div>`;
+ const ex=EX.map(x=>[x,posicoes(ls,x.id)]).filter(z=>z[1].length);
+ por("ptop",`<h1>Ranking</h1><p>${E(T[t]?.nome||"Nenhuma turma")}</p>`);
+ por("pc",`${Object.keys(T).length>1?`<div class="ch">${J(Object.entries(T),([k,x])=>`<button data-rk="t" data-v="${E(k)}" class="${k===t?"on":""}">${E(x.nome)}</button>`)}</div>`:""}
+ <div class="ch">${J([hj,mp],k=>`<button data-rk="m" data-v="${k}" class="${k===m?"on":""}">${nomeMes(k)}</button>`)}</div>
+ <h2 class="sec">Ranking do mês</h2>${R.length?J(R,o=>lin(o.p,o.a.ap,`${o.aulas===1?"1 aula":o.aulas+" aulas"}, esforço médio ${fmt(Math.round(o.es/o.ne*10)/10)}`,o.pts+" pts")):`<p>Nenhum lançamento neste mês.</p>`}
+ ${u?`<h2 class="sec">Ranking do dia</h2><label for="rka">Aula</label><select id="rka">${J(AU,k=>{const z=daAula(k).filter(lancou);return`<option value="${E(k)}" ${k===u?"selected":""}>${E(diaSem(z[0].d))}, ${z.length===1?"1 aluno":z.length+" alunos"}</option>`})}</select>
+ ${J(ex,([x,r])=>{const l=o=>lin(o.p,A[o.a].ap,o.k?fmt(o.k)+" kg":"",mt(X[x.id],o.v)),c=r.filter(o=>o.p<=3),f=r.filter(o=>o.p>3);return`<h3 style="margin:22px 0 6px">${x.nome}</h3>${J(c,l)}${f.length?`<details><summary class="er" style="cursor:pointer;padding:10px 0">Ver mais ${f.length}</summary>${J(f,l)}</details>`:""}`})}`:""}`)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-rk]");if(b){U["r"+b.dataset.rk]=b.dataset.v;U.ra="";tudo()}});
+document.addEventListener("change",e=>{if(e.target.id==="rka"){U.ra=e.target.value;tudo()}});
+
 let MA={};const memo=(k,f)=>{if(MA.v!==ver)MA={v:ver};return MA[k]??=f()};
 const alunos=()=>memo("al",()=>{const o={};Object.entries(D.alunos).forEach(([id,a])=>o[id]={...a,id});return o});
 const lancs=()=>memo("la",()=>{const A=alunos();return[...Object.values(D.lanc)].filter(l=>A[l.a]).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0)});
@@ -267,8 +282,9 @@ $("v-aluno").addEventListener("submit",async e=>{e.preventDefault();const id=e.t
 /* ================= Professor ================= */
 let W=null;const carregaW=id=>{const t=treinos()[id]||Object.values(treinos())[0];U.tr=id;W={g:{...t.g},ex:t.ex||"",nome:t.nome}};
 function vProf(){if(!TK.prof){portao("ptop","pc");$("pabas").hidden=true;return}$("pabas").hidden=false;const A=Object.values(alunos()),pend=A.filter(a=>a.status==="pend"),ft=A.filter(a=>a.foto&&!a.fotoOk),np=pend.length+ft.length,T=turmas();
- por("pabas",J([["aula","Aula"],["alunos","Alunos"+(np?` (${np} para aprovar)`:"")],["ant","Anteriores"]],([k,n])=>`<button data-aba="${k}" class="${U.paba===k?"on":""}" ${U.paba===k?'aria-current="page"':""}>${n}</button>`));
+ por("pabas",J([["aula","Aula"],["rank","Ranking"],["alunos","Alunos"+(np?` (${np})`:"")],["ant","Anteriores"]],([k,n])=>`<button data-aba="${k}" class="${U.paba===k?"on":""}" ${U.paba===k?'aria-current="page"':""}>${n}</button>`));
  if(U.paba==="ant")return vAnt();
+ if(U.paba==="rank")return vRank();
  if(U.paba==="alunos"){por("ptop",`<h1>Alunos</h1><p>Quem está faltando aparece primeiro</p>`);const m=dia().slice(0,7),M=doMes(m),ul={};lancs().forEach(l=>{if(lancou(l))ul[l.a]=l.d});
   const ds=a=>ul[a.id]?Math.round((deDia(dia())-deDia(ul[a.id]))/864e5):null,L=A.filter(a=>a.status==="ok").map(a=>({a,n:ds(a)})).sort((x,y)=>((y.n??-1)>=7)-((x.n??-1)>=7)||(x.n>=7&&y.n>=7?y.n-x.n:x.a.ap.localeCompare(y.a.ap)));
   por("pc",`${np?`<div class="cx" style="margin-top:0"><h2>Para aprovar</h2>${pend.length?`<p class="q">Se for menor de 18, confira a autorização do responsável.</p>`:""}${J(pend,a=>`<div class="r" style="grid-template-columns:1fr auto auto"><span><b>${E(a.nome)}</b><br><span class="q">${E(a.ap)}, ${E(a.cel)}${a.dup?". Já existe alguém com este nome":""}</span></span><button data-f="recusa" data-a="${E(a.id)}">Recusar</button><button class="p" data-f="aprova" data-a="${E(a.id)}">Aprovar</button></div>`)}${J(ft,a=>`<div class="r" style="grid-template-columns:auto 1fr auto auto">${av(a,1).replace('class="av"','class="av" style="width:76px;height:76px"')}<span>Foto de <b>${E(a.ap)}</b></span><button data-f="rfoto" data-a="${E(a.id)}">Tirar</button><button class="p" data-f="afoto" data-a="${E(a.id)}">Aprovar</button></div>`)}${np>1?`<button class="g" data-f="todos" style="margin-top:12px">Aprovar todos</button>`:""}</div>`:""}
