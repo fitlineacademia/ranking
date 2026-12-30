@@ -173,22 +173,21 @@ document.addEventListener("click",e=>{const b=e.target.closest("#pabas [data-aba
 
 /* ================= Ranking no celular do professor ================= */
 function vRank(){const T=turmas(),A=alunos(),hj=dia().slice(0,7),d0=deDia(hj+"-01");d0.setDate(0);const mp=dia(d0).slice(0,7),m=U.rm===mp?mp:hj;
- const L=lancs().filter(lancou),ult=[...L].sort((x,y)=>x.aula<y.aula?1:-1)[0],t=T[U.rt]?U.rt:T[ult?.t]?ult.t:Object.keys(T)[0];
- const R=rankMes(m,t),AU=[...new Set(L.filter(l=>l.t===t&&l.d.slice(0,7)===m).map(l=>l.aula))].sort().reverse(),u=AU.includes(U.ra)?U.ra:AU[0],ls=u?daAula(u).filter(lancou):[];
+ const L=lancs().filter(lancou);
+ const R=rankMes(m),AU=[...new Set(L.filter(l=>l.d.slice(0,7)===m).map(l=>l.aula))].sort().reverse(),u=AU.includes(U.ra)?U.ra:AU[0],ls=u?daAula(u).filter(lancou):[];
  const lin=(p,ap,q,v)=>`<div class="r n" style="grid-template-columns:44px 1fr auto"><b class="${p===1?"er":""}">${p}º</b><span><b>${E(ap)}</b>${q?`<br><span class="q">${q}</span>`:""}</span><b>${v}</b></div>`;
  const ex=EX.map(x=>[x,posicoes(ls,x.id)]).filter(z=>z[1].length);
- por("ptop",`<h1>Ranking</h1><p>${E(T[t]?.nome||"Nenhuma turma")}</p>`);
- por("pc",`${Object.keys(T).length>1?`<div class="ch">${J(Object.entries(T),([k,x])=>`<button data-rk="t" data-v="${E(k)}" class="${k===t?"on":""}">${E(x.nome)}</button>`)}</div>`:""}
- <div class="ch">${J([hj,mp],k=>`<button data-rk="m" data-v="${k}" class="${k===m?"on":""}">${nomeMes(k)}</button>`)}</div>
- <h2 class="sec">Ranking do mês</h2>${R.length?J(R,o=>lin(o.p,o.a.ap,`${o.aulas===1?"1 aula":o.aulas+" aulas"}. Peso movido: ${fmt(Math.round(o.kg/10))} kg`,o.pts+" pts")):`<p>Nenhum lançamento neste mês.</p>`}
- ${u?`<h2 class="sec">Ranking do dia</h2><label for="rka">Aula</label><select id="rka">${J(AU,k=>{const z=daAula(k).filter(lancou);return`<option value="${E(k)}" ${k===u?"selected":""}>${E(diaSem(z[0].d))}, ${z.length===1?"1 aluno":z.length+" alunos"}</option>`})}</select>
+ por("ptop",`<h1>Ranking</h1><p>Todas as turmas juntas</p>`);
+ por("pc",`<div class="ch">${J([hj,mp],k=>`<button data-rk="m" data-v="${k}" class="${k===m?"on":""}">${nomeMes(k)}</button>`)}</div>
+ <h2 class="sec">Ranking do mês</h2>${R.length?J(R,o=>lin(o.p,o.a.ap,`${o.aulas===1?"1 aula":o.aulas+" aulas"}. Peso: ${fmt(Math.round(o.kg/10))} kg. Sem carga: ${fmt(o.sc)} m`,o.pts+" pts")):`<p>Nenhum lançamento neste mês.</p>`}
+ ${u?`<h2 class="sec">Ranking do dia</h2><label for="rka">Aula</label><select id="rka">${J(AU,k=>{const z=daAula(k).filter(lancou);return`<option value="${E(k)}" ${k===u?"selected":""}>${E(diaSem(z[0].d))}, ${E(T[z[0].t]?.nome||"turma apagada")}, ${z.length===1?"1 aluno":z.length+" alunos"}</option>`})}</select>
  ${J(ex,([x,r])=>{const l=o=>lin(o.p,A[o.a].ap,o.k?fmt(o.k)+" kg":"",mt(X[x.id],o.v)),c=r.filter(o=>o.p<=3),f=r.filter(o=>o.p>3);return`<h3 style="margin:22px 0 6px">${x.nome}</h3>${J(c,l)}${f.length?`<details><summary class="er" style="cursor:pointer;padding:10px 0">Ver mais ${f.length}</summary>${J(f,l)}</details>`:""}`})}`:""}`)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-rk]");if(b){U["r"+b.dataset.rk]=b.dataset.v;U.ra="";tudo()}});
 document.addEventListener("change",e=>{if(e.target.id==="rka"){U.ra=e.target.value;tudo()}});
 
 /* ================= Atualização sozinha =================
    Compara com versao.txt e recarrega só quando ninguém está no meio de alguma coisa. */
-const VS="cfb46d6a";let NV="";
+const VS="c1bd953c";let NV="";
 const ocioso=()=>{if(dlg.open||npend||ocupado||pend()||U.ed||U.tr==="novo")return false;if(location.hash==="#tv"&&aula()?.on)return false;const f=document.activeElement;if(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=="radio")return false;
  return![...document.querySelectorAll("main:not([hidden]) input")].some(i=>i.type==="radio"?i.checked:i.type!=="checkbox"&&!i.id.startsWith("k-")&&i.value)};
 async function versao(){if(!NV)try{const r=await fetch("versao.txt?t="+Date.now(),{cache:"no-store"}),v=r.ok?(await r.text()).trim():"";if(/^[0-9a-f]{8}$/.test(v)&&v!==VS&&!location.search.includes(v))NV=v}catch(e){}
@@ -206,9 +205,9 @@ function posicoes(ls,i){const s=ls.filter(l=>l.v?.[i]>0).sort((x,y)=>y.v[i]-x.v[
  return s.map((l,n)=>{const z=s[n-1];p=n&&z.v[i]===l.v[i]&&(z.k?.[i]||0)===(l.k?.[i]||0)?p:n+1;return{a:l.a,v:l.v[i],k:l.k?.[i]||0,p}})}
 const primeiros=()=>memo("pr",()=>{const g={},r={};lancs().forEach(l=>{if(lancou(l))(g[l.aula]??=[]).push(l)});for(const u in g){const c=r[u]={};EX.forEach(x=>{const f=posicoes(g[u],x.id).filter(o=>o.p===1);if(f.length<=PT.empate)f.forEach(o=>c[o.a]=(c[o.a]||0)+1)})/* com muita gente empatada em 1º, ninguém pontua */}return r});
 const doMes=m=>memo("mes"+m,()=>{const P=primeiros(),T=turmas(),r={},sem={};
- lancs().forEach(l=>{if(!lancou(l))return;const a=alunos()[l.a],o=r[l.a]??={pts:0,aulas:0,es:0,ne:0,kg:0},n=T[a.t]?.dias.length||2,k=l.a+semana(l.d);sem[k]=(sem[k]||0)+1;
-  if(l.d.slice(0,7)!==m)return;o.aulas++;for(const i in l.k||{})o.kg+=Math.round((l.v[i]||0)*l.k[i]*10)/* décimos, para empate exato */;o.es+=l.e;o.ne++;if(sem[k]<=n)o.pts+=PT.aula;if(sem[k]===n)o.pts+=PT.semana;o.pts+=(P[l.aula]?.[l.a]||0)*PT.destaque});return r});
-const rankMes=(m,t)=>memo("rk"+m+t,()=>{const M=doMes(m),s=Object.values(alunos()).filter(a=>a.t===t&&a.status==="ok"&&M[a.id]?.aulas).map(a=>({a,...M[a.id]})).sort((x,y)=>y.pts-x.pts||y.kg-x.kg||y.aulas-x.aulas||x.a.ap.localeCompare(y.a.ap));let p=0;s.forEach((o,i)=>{const z=s[i-1];o.p=p=i&&z.pts===o.pts&&z.kg===o.kg&&z.aulas===o.aulas?p:i+1});return s});
+ lancs().forEach(l=>{if(!lancou(l))return;const a=alunos()[l.a],o=r[l.a]??={pts:0,aulas:0,es:0,ne:0,kg:0,sc:0},n=T[a.t]?.dias.length||2,k=l.a+semana(l.d);sem[k]=(sem[k]||0)+1;
+  if(l.d.slice(0,7)!==m)return;o.aulas++;for(const i in l.v)if(X[i]&&!X[i].kg)o.sc+=l.v[i];/* metros sem carga: 2º desempate */for(const i in l.k||{})o.kg+=Math.round((l.v[i]||0)*l.k[i]*10)/* décimos, para empate exato */;o.es+=l.e;o.ne++;if(sem[k]<=n)o.pts+=PT.aula;if(sem[k]===n)o.pts+=PT.semana;o.pts+=(P[l.aula]?.[l.a]||0)*PT.destaque});return r});
+const rankMes=m=>memo("rk"+m,()=>{/* geral: todas as turmas juntas */const M=doMes(m),s=Object.values(alunos()).filter(a=>a.status==="ok"&&M[a.id]?.aulas).map(a=>({a,...M[a.id]})).sort((x,y)=>y.pts-x.pts||y.kg-x.kg||y.sc-x.sc||y.aulas-x.aulas||x.a.ap.localeCompare(y.a.ap));let p=0;s.forEach((o,i)=>{const z=s[i-1];o.p=p=i&&z.pts===o.pts&&z.kg===o.kg&&z.sc===o.sc&&z.aulas===o.aulas?p:i+1});return s});
 
 /* ---- Fotos ---- */
 function av(a,sempre){if(a.foto&&(a.fotoOk||sempre)&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(a.foto))return`<span class="av"><img alt="" src="${a.foto}"></span>`;
@@ -229,7 +228,7 @@ const fraca=p=>/^(\d)\1+$/.test(p)||"01234567890".includes(p)||"09876543210".inc
 function historico(a){const h=dia(),m=h.slice(0,7),pd=new Date();pd.setDate(1);pd.setMonth(pd.getMonth()-1);const ma=dia(pd).slice(0,7),lim=ma+"-"+h.slice(8),L=lancs().filter(l=>l.a===a.id&&lancou(l)),M=doMes(m)[a.id];
  return`<div class="r hi q" style="min-height:0"><span>${E(MES(h))}</span><span>Últimas 4</span><span style="text-align:right">Contra ${E(MES(ma+"-01"))}, até o mesmo dia</span></div>`+J(EX,x=>{const s=L.filter(l=>l.v?.[x.id]>0),t=s.filter(l=>l.d.startsWith(m)).reduce((q,l)=>q+l.v[x.id],0),an=s.filter(l=>l.d.startsWith(ma)&&l.d<=lim).reduce((q,l)=>q+l.v[x.id],0),u=s.slice(-4),mx=Math.max(1,...u.map(l=>l.v[x.id])),kg=Math.max(0,...s.map(l=>l.k?.[x.id]||0)),p=an&&t?Math.round((t/an-1)*100):null;
  return`<div class="r hi n"><span><span class="q">${x.nome}</span><br><b class="c" style="font-size:25px">${t?vol(x,t):"-"}</b></span><span class="sp">${J(u,l=>`<i style="height:${Math.max(8,l.v[x.id]/mx*100)}%"></i>`)}</span><span style="text-align:right">${p===null?"":`<b>${p>0?"+":""}${p}%</b>`}${kg?`<br><span class="q">até ${fmt(kg)} kg</span>`:""}</span></div>`})}
-function resumoTopo(a,foto){const m=dia().slice(0,7),M=doMes(m)[a.id]||{pts:0,aulas:0,es:0,ne:0},r=a.t?rankMes(m,a.t).find(o=>o.a.id===a.id):null;
+function resumoTopo(a,foto){const m=dia().slice(0,7),M=doMes(m)[a.id]||{pts:0,aulas:0,es:0,ne:0},r=rankMes(m).find(o=>o.a.id===a.id);
  return`<div class="tr">${foto?`<button data-f="foto" aria-label="Trocar minha foto">${av(a,1).replace('class="av"','class="av" style="width:62px;height:62px;font-size:24px"')}</button>`:av(a,1)}<div><div class="c n">${r?r.p+"º":"-"}</div><p class="n">${M.pts} pontos</p></div><div><div class="c n">${M.aulas}</div><p>${M.aulas===1?"aula":"aulas"} no mês</p></div><div><div class="c n">${M.ne?umDec(M.es/M.ne):"-"}</div><p>esforço</p></div></div>`}
 const TERMO=`<h2>Termo de uso dos dados</h2><p class="q">Rascunho: revisar antes de liberar para os alunos.</p><p style="margin-top:12px">A academia guarda nome, apelido, celular, foto, presença, volumes, cargas e esforço percebido, para mostrar a sua evolução e montar o ranking.</p><p style="margin-top:10px">Só você e os professores veem o seu histórico. O apelido, a foto e os resultados do dia aparecem na TV apenas se você aceitar.</p><p style="margin-top:10px">Você pode pedir a correção ou a exclusão dos seus dados a qualquer momento, na recepção. Menores de 18 anos precisam da autorização do responsável.</p>`;
 function vAluno(){const a=alunos()[U.eu];
@@ -362,7 +361,7 @@ function vTv(){if(!TK.prof){location.hash="professor";return}const v=$("v-tv"),P
  const cx=G.map((x,i)=>{const r=posicoes(pode,x.id).filter(o=>o.p<=3),re=n%co,sp=re&&i>=n-re?6/re:6/co,gs=[];r.forEach(o=>{const g=gs.find(g=>g[0].p===o.p);g?g.push(o):gs.push([o])});let us=0;
   const h=J(gs,g=>{const cabe=g.length<=3-us,k=us;us+=g.length;const v=mt(x,g[0].v)+(g[0].k?`<small style="display:block;font-size:.5em;line-height:1;text-align:right">${fmt(g[0].k)} kg</small>`:"");return cabe?J(g,o=>`<div class="l0"><b>${o.p}</b><span class="nm o">${av(A[o.a])}<span>${E(A[o.a].ap)}</span></span><b>${v}</b></div>`):`<div class="l0" style="flex-grow:${Math.min(3,Math.max(3-k,g.length/2.5))}"><b>${g[0].p}</b><span class="nm g">${g.map(o=>`<i>${E(A[o.a].ap)}</i>`).join(", ")}</span><b>${v}</b></div>`});
   return`<section class="bx n" style="grid-column:span ${sp};font-size:${F}px"><h3>${x.nome}</h3>${h}${us<3?J([...Array(3-us)],()=>`<div class="l0"></div>`):""}</section>`}).join("");
- const m=u.d.slice(0,7),rm=rankMes(m,u.t).filter(o=>o.a.tv),top=rm.slice(0,rm.length<=10?5:10);
+ const m=u.d.slice(0,7),rm=rankMes(m).filter(o=>o.a.tv),top=rm.slice(0,rm.length<=10?5:10);
  if(por("pal",topo(NT)+`<div class="m"><div>${n?`<h2 style="height:58px;line-height:50px">Ranking do dia <small>quem fez mais hoje</small></h2><div id="dd">${cx}</div>`:`<p style="font-size:40px;margin-top:40px">Hoje o treino foi só de adicionais. A presença conta no mês.</p>`}</div><div><div class="cq"><p>Abra o app<br>no celular</p>${QR}</div><div class="mes"><h2>Ranking do mês <small>pontos de ${E(MES(u.d))}</small></h2>${J(top,(o,i)=>`<div class="e n ${o.p===1?"um":""}"><span class="c">${o.p}</span><span class="nm o">${av(o.a)}<span>${E(o.a.ap)}</span></span><span class="c">${o.pts}<small>pts</small></span></div>`)}</div></div></div>`+pe(data))){document.querySelectorAll("#dd .bx").forEach(s=>{let f=F;const n=[...s.querySelectorAll(".nm.o>span:last-child,h3")];while(f>24&&n.some(e=>e.scrollWidth>e.clientWidth+1))s.style.fontSize=--f+"px"});document.querySelectorAll("#dd .nm.g").forEach(e=>encolhe(e,e.parentElement.clientHeight-6,Math.min(F,parseFloat(getComputedStyle(e.closest(".bx")).fontSize)),16))}}
 setInterval(()=>{const u=aula();if(document.hidden||$("v-tv").hidden||u?.tv!=="alterna"){troca=Date.now();return}if(Date.now()-troca>=SEG[fase]*1000){fase=fase==="ranking"?"turma":"ranking";troca=Date.now();vTv()}},500);
 $("cheia").onclick=()=>{const d=document.documentElement,f=()=>{document.body.classList.add("cheia");tudo()};d.requestFullscreen?d.requestFullscreen().catch(f):f()};
